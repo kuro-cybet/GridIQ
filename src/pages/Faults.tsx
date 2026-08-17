@@ -3,9 +3,15 @@ import { useSimulation, AlertItem } from '../data/simulation';
 import { ChartCard } from '../components/ui/ChartCard';
 import { AlertCircle, Filter, Clock, MapPin, Search } from 'lucide-react';
 
-export const Faults: React.FC = () => {
+interface FaultsProps {
+  userRole?: 'operator' | 'viewer' | null;
+}
+
+export const Faults: React.FC<FaultsProps> = ({ userRole = 'operator' }) => {
   const { alerts, setAlerts } = useSimulation();
   const [selectedAlert, setSelectedAlert] = useState<AlertItem | null>(null);
+  
+  const isViewer = userRole === 'viewer';
   
   const criticalCount = alerts.filter(a => a.severity === 'Critical' && a.status === 'Active').length;
   const highCount = alerts.filter(a => a.severity === 'High' && a.status === 'Active').length;
@@ -13,6 +19,7 @@ export const Faults: React.FC = () => {
   const resolvedCount = alerts.filter(a => a.status === 'Resolved').length;
 
   const handleAction = (id: string, newStatus: 'Acknowledged' | 'Resolved') => {
+    if (isViewer) return;
     setAlerts(prev => prev.map(a => a.id === id ? { ...a, status: newStatus } : a));
     if (selectedAlert?.id === id) {
       setSelectedAlert(prev => prev ? { ...prev, status: newStatus } : null);
@@ -95,12 +102,22 @@ export const Faults: React.FC = () => {
               
               <div className="incident-actions">
                 {selectedAlert.status === 'Active' && (
-                  <button className="btn-action primary" onClick={() => handleAction(selectedAlert.id, 'Acknowledged')}>
+                  <button 
+                    className="btn-action primary" 
+                    onClick={() => handleAction(selectedAlert.id, 'Acknowledged')}
+                    disabled={isViewer}
+                    style={{ opacity: isViewer ? 0.5 : 1, cursor: isViewer ? 'not-allowed' : 'pointer' }}
+                  >
                     Acknowledge
                   </button>
                 )}
                 {selectedAlert.status !== 'Resolved' && (
-                  <button className="btn-action resolve" onClick={() => handleAction(selectedAlert.id, 'Resolved')}>
+                  <button 
+                    className="btn-action resolve" 
+                    onClick={() => handleAction(selectedAlert.id, 'Resolved')}
+                    disabled={isViewer}
+                    style={{ opacity: isViewer ? 0.5 : 1, cursor: isViewer ? 'not-allowed' : 'pointer' }}
+                  >
                     Mark Resolved
                   </button>
                 )}

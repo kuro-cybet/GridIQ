@@ -3,8 +3,14 @@ import { useSimulation } from '../data/simulation';
 import { ChartCard } from '../components/ui/ChartCard';
 import { Battery, Zap, Thermometer, Activity, Power, Settings2 } from 'lucide-react';
 
-export const BatteryControl: React.FC = () => {
+interface BatteryControlProps {
+  userRole?: 'operator' | 'viewer' | null;
+}
+
+export const BatteryControl: React.FC<BatteryControlProps> = ({ userRole = 'operator' }) => {
   const { batterySoc, batteryMode, setBatteryMode, simulateBatteryCharge, simulateBatteryDischarge } = useSimulation();
+
+  const isViewer = userRole === 'viewer';
 
   return (
     <div className="page-battery">
@@ -59,12 +65,16 @@ export const BatteryControl: React.FC = () => {
                 <button 
                   className={batteryMode === 'AUTO' ? 'active' : ''} 
                   onClick={() => setBatteryMode('AUTO')}
+                  disabled={isViewer}
+                  style={{ opacity: isViewer ? 0.5 : 1, cursor: isViewer ? 'not-allowed' : 'pointer' }}
                 >
                   <Settings2 size={16}/> Auto
                 </button>
                 <button 
                   className={batteryMode === 'STANDBY' ? 'active' : ''} 
                   onClick={() => setBatteryMode('STANDBY')}
+                  disabled={isViewer}
+                  style={{ opacity: isViewer ? 0.5 : 1, cursor: isViewer ? 'not-allowed' : 'pointer' }}
                 >
                   <Power size={16}/> Standby
                 </button>
@@ -77,17 +87,23 @@ export const BatteryControl: React.FC = () => {
                 <button 
                   className={`btn-action charge ${batteryMode === 'CHARGE' ? 'active-pulse' : ''}`}
                   onClick={simulateBatteryCharge}
+                  disabled={isViewer}
+                  style={{ opacity: isViewer ? 0.5 : 1, cursor: isViewer ? 'not-allowed' : 'pointer' }}
                 >
                   Start Charging
                 </button>
                 <button 
                   className={`btn-action discharge ${batteryMode === 'DISCHARGE' ? 'active-pulse' : ''}`}
                   onClick={simulateBatteryDischarge}
+                  disabled={isViewer}
+                  style={{ opacity: isViewer ? 0.5 : 1, cursor: isViewer ? 'not-allowed' : 'pointer' }}
                 >
                   Start Discharging
                 </button>
               </div>
-              <p className="control-hint">Note: Controls operate only on the local frontend simulation state.</p>
+              <p className="control-hint">
+                {isViewer ? 'Read-only mode. Controls are disabled for viewers.' : 'Note: Controls operate only on the local frontend simulation state.'}
+              </p>
             </div>
           </ChartCard>
 
